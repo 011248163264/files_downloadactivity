@@ -127,12 +127,11 @@ class Listener {
 		$owner = $ownerUser->getUID();
 
 		if ($owner !== $currentUserId) {
-			$storage = $node->getStorage();
-			if ($storage->instanceOfStorage('OCA\Files_Sharing\External\Storage')) {
-				// Probably a remote user, let's try to at least generate activities
-				// for the current user
-				$owner = $currentUserId;
-			}
+        $storage = $node->getStorage();
+       // Federated storage is provided by files_sharing,
+       // not by the standalone nextcloud/ocp package.
+       /** @psalm-suppress UndefinedClass */
+       if ($storage->instanceOfStorage('OCA\Files_Sharing\External\Storage')) {
 
 			// The public node API loads the owner's mounts as needed.
 			$ownerFolder = $this->rootFolder->getUserFolder($owner);

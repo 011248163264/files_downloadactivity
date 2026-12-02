@@ -92,7 +92,18 @@ jobs:
 
       - name: PHPUnit
         working-directory: apps/files_downloadactivity
-        run: composer run test:unit
+        run: |
+          php -v
+          composer --version
+          vendor/bin/phpunit --version
+          set +e
+          php -d display_errors=1 -d error_reporting=-1 \
+            vendor/bin/phpunit -c tests/phpunit.xml \
+            --debug --verbose > phpunit-output.txt 2>&1
+          result=$?
+          cat phpunit-output.txt
+          cat phpunit-output.txt >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
 
       - name: Standalone regression tests
         working-directory: apps/files_downloadactivity

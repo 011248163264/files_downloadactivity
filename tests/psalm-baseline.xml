@@ -3,6 +3,7 @@
   <file src="lib/Activity/Listener.php">
     <MissingDependency>
       <code><![CDATA[$this->rootFolder]]></code>
+      <code><![CDATA[$this->rootFolder]]></code>
       <code><![CDATA[protected]]></code>
     </MissingDependency>
   </file>

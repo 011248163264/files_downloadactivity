@@ -19,6 +19,8 @@
 > has not yet been officially published in the
 > Nextcloud App Store.
 >
+> Latest releses: https://github.com/011248163264/files_downloadactivity/releases
+>
 > See the [upstream maintenance notice](https://github.com/nextcloud/files_downloadactivity/issues/135).
 # Activities for shared file downloads
 

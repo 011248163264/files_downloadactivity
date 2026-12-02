@@ -15,7 +15,9 @@ use OCP\Preview\BeforePreviewFetchedEvent;
 
 /** @implements IEventListener<BeforePreviewFetchedEvent> */
 class PreviewListener implements IEventListener {
-	public function __construct(private Listener $listener) {
+	public function __construct(
+		private Listener $listener,
+	) {
 	}
 
 	public function handle(Event $event): void {

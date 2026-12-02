@@ -54,7 +54,7 @@ class Listener {
 
 		try {
 			[$filePath, $owner, $fileId, $isDir] = $this->getSourcePathAndOwner($path);
-		} catch (NotFoundException | InvalidPathException | NotPermittedException $e) {
+		} catch (NotFoundException|InvalidPathException|NotPermittedException $e) {
 			return;
 		}
 

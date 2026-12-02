@@ -8,27 +8,50 @@ declare(strict_types=1);
  * Standalone regression checks using minimal test doubles, not a server test.
  * Run only in a separate CLI process, never inside Nextcloud.
  */
+
 namespace OCP\EventDispatcher {
-	class Event {}
-	interface IEventListener { public function handle(Event $event): void; }
-}
-namespace OCP\Files {
-	interface File { public function getPath(): string; }
-}
-namespace OCP\Preview {
-	class BeforePreviewFetchedEvent extends \OCP\EventDispatcher\Event {
-		public function __construct(private object $node, private int $width, private int $height) {}
-		public function getNode(): object { return $this->node; }
-		public function getWidth(): int { return $this->width; }
-		public function getHeight(): int { return $this->height; }
+	class Event {
+	}
+	interface IEventListener {
+		public function handle(Event $event): void;
 	}
 }
+
+namespace OCP\Files {
+	interface File {
+		public function getPath(): string;
+	}
+}
+
+namespace OCP\Preview {
+	class BeforePreviewFetchedEvent extends \OCP\EventDispatcher\Event {
+		public function __construct(
+			private object $node,
+			private int $width,
+			private int $height,
+		) {
+		}
+		public function getNode(): object {
+			return $this->node;
+		}
+		public function getWidth(): int {
+			return $this->width;
+		}
+		public function getHeight(): int {
+			return $this->height;
+		}
+	}
+}
+
 namespace OCA\FilesDownloadActivity\Activity {
 	class Listener {
 		public array $paths = [];
-		public function readFile(string $path): void { $this->paths[] = $path; }
+		public function readFile(string $path): void {
+			$this->paths[] = $path;
+		}
 	}
 }
+
 namespace {
 	use OCA\FilesDownloadActivity\Activity\Listener;
 	use OCA\FilesDownloadActivity\Activity\PreviewListener;
@@ -51,8 +74,13 @@ namespace {
 	] as [$path, $width, $height, $expected]) {
 		$listener = new Listener();
 		$file = new class($path) implements File {
-			public function __construct(private string $path) {}
-			public function getPath(): string { return $this->path; }
+			public function __construct(
+				private string $path,
+			) {
+			}
+			public function getPath(): string {
+				return $this->path;
+			}
 		};
 		(new PreviewListener($listener))->handle(new BeforePreviewFetchedEvent($file, $width, $height));
 		if ($listener->paths !== $expected) {

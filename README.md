@@ -3,9 +3,23 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
->[!WARNING]
-> **Unofficial release candidate 2.0.0-rc.3.** Nextcloud 30–35 are compatibility targets. RC.1 was reported working on Nextcloud 34.0.6 / PHP 8.5.13. This package is unsigned and is not an official takeover. See the [upstream maintenance notice](https://github.com/nextcloud/files_downloadactivity/issues/135).
-
+> [!NOTE]
+> **Development Status**
+>
+> This project is a community-maintained fork of the
+> original Nextcloud Files Download Activity app.
+>
+> - **Current version:** 2.0.0-rc.3
+> - **Target compatibility:** Nextcloud 30–35
+> - **Initial testing (RC.1):** Nextcloud 34.0.6 / PHP 8.5.13
+> - **Maintainer:** [011248163264](https://github.com/011248163264)
+> - **License:** AGPL-3.0-or-later
+>
+> This release candidate is currently unsigned and
+> has not yet been officially published in the
+> Nextcloud App Store.
+>
+> See the [upstream maintenance notice](https://github.com/nextcloud/files_downloadactivity/issues/135).
 # Activities for shared file downloads
 
 Original project: [nextcloud/files_downloadactivity](https://github.com/nextcloud/files_downloadactivity). See [COPYRIGHT.md](COPYRIGHT.md) and [AUTHORS.md](AUTHORS.md).

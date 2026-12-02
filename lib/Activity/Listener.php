@@ -116,24 +116,26 @@ class Listener {
 	 * @throws NotFoundException
 	 * @throws InvalidPathException
 	 */
-	protected function getSourcePathAndOwner(string $path): array {
+		protected function getSourcePathAndOwner(string $path): array {
 		$currentUserId = $this->currentUser->getUID();
 		$userFolder = $this->rootFolder->getUserFolder($currentUserId);
 		$node = $userFolder->get($path);
+
 		$ownerUser = $node->getOwner();
 		if (!$ownerUser instanceof IUser) {
 			throw new NotFoundException($path);
 		}
+
 		$owner = $ownerUser->getUID();
 
 		if ($owner !== $currentUserId) {
-        $storage = $node->getStorage();
-       // Federated storage is provided by files_sharing,
-       // not by the standalone nextcloud/ocp package.
-       /** @psalm-suppress UndefinedClass */
-       if ($storage->instanceOfStorage('OCA\Files_Sharing\External\Storage')) {
+			$storage = $node->getStorage();
 
-			// The public node API loads the owner's mounts as needed.
+			/** @psalm-suppress UndefinedClass */
+			if ($storage->instanceOfStorage('OCA\Files_Sharing\External\Storage')) {
+				$owner = $currentUserId;
+			}
+
 			$ownerFolder = $this->rootFolder->getUserFolder($owner);
 			$nodes = $ownerFolder->getById($node->getId());
 
@@ -152,4 +154,5 @@ class Listener {
 			$node instanceof Folder
 		];
 	}
+
 }

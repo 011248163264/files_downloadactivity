@@ -11,14 +11,17 @@ if (!defined('PHPUNIT_RUN')) {
 
 require_once __DIR__ . '/../../../lib/base.php';
 
-// Fix for "Autoload path not allowed: .../tests/lib/testcase.php"
-\OC::$loader->addValidRoot(OC::$SERVERROOT . '/tests');
+// Modern Nextcloud test autoloader with legacy fallback.
+$testAutoload = \OC::$SERVERROOT . '/tests/autoload.php';
 
-// Fix for "Autoload path not allowed: .../files_downloadactivity/tests/testcase.php"
-\OCP\Server::get(\OCP\App\IAppManager::class)->loadApp('files_downloadactivity');
-
-if (!class_exists('\PHPUnit\Framework\TestCase')) {
-	require_once('PHPUnit/Autoload.php');
+if (is_file($testAutoload)) {
+	require_once $testAutoload;
+} else {
+	\OC::$loader->addValidRoot(\OC::$SERVERROOT . '/tests');
 }
 
-OC_Hook::clear();
+// Load the app under test.
+\OCP\Server::get(\OCP\App\IAppManager::class)
+	->loadApp('files_downloadactivity');
+
+\OC_Hook::clear();

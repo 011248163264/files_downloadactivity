@@ -116,7 +116,7 @@ class Listener {
 	 * @throws NotFoundException
 	 * @throws InvalidPathException
 	 */
-		protected function getSourcePathAndOwner(string $path): array {
+	protected function getSourcePathAndOwner(string $path): array {
 		$currentUserId = $this->currentUser->getUID();
 		$userFolder = $this->rootFolder->getUserFolder($currentUserId);
 		$node = $userFolder->get($path);

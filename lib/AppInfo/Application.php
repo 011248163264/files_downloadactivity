@@ -9,12 +9,11 @@ declare(strict_types=1);
 namespace OCA\FilesDownloadActivity\AppInfo;
 
 use OCA\FilesDownloadActivity\Activity\Listener;
+use OCA\FilesDownloadActivity\Activity\PreviewListener;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Files\File;
 use OCP\Preview\BeforePreviewFetchedEvent;
 use OCP\Server;
 use OCP\Util;
@@ -27,46 +26,18 @@ class Application extends App implements IBootstrap {
 	}
 
 	public function register(IRegistrationContext $context): void {
+		$context->registerEventListener(BeforePreviewFetchedEvent::class, PreviewListener::class);
 	}
 
 	public function boot(IBootContext $context): void {
+		// The legacy read hook also covers WebDAV and sync clients.
 		Util::connectHook('OC_Filesystem', 'read', $this, 'listenReadFile');
-
-		$eventDispatcher = Server::get(IEventDispatcher::class);
-		$eventDispatcher->addListener(
-			BeforePreviewFetchedEvent::class,
-			function (BeforePreviewFetchedEvent $event) {
-				$this->listenPreviewFile($event);
-			}
-		);
 	}
 
 	public function listenReadFile(array $params): void {
-		$hooks = Server::get(Listener::class);
-		$hooks->readFile($params['path']);
-	}
-
-	public function listenPreviewFile(BeforePreviewFetchedEvent $event): void {
-		if ($event->getWidth() <= 250 && $event->getHeight() <= 250) {
-			// Ignore mini preview, but we need "big" previews because of the viewer app.
-			return;
+		$path = $params['path'] ?? null;
+		if (is_string($path) && $path !== '') {
+			Server::get(Listener::class)->readFile($path);
 		}
-
-		/** @var File $file */
-		$file = $event->getNode();
-
-		if (substr_count($file->getPath(), '/') < 3) {
-			// Invalid path
-			return;
-		}
-
-		[,, $filesApp, $path] = explode('/', $file->getPath(), 4);
-
-		if ($filesApp !== 'files') {
-			return;
-		}
-
-		$hooks = Server::get(Listener::class);
-		$hooks->readFile($path);
 	}
 }

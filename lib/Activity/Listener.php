@@ -8,18 +8,20 @@ declare(strict_types=1);
 
 namespace OCA\FilesDownloadActivity\Activity;
 
-use OC\Files\Filesystem;
 use OCA\FilesDownloadActivity\CurrentUser;
 use OCP\Activity\IManager;
 use OCP\Files\Folder;
 use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use OCP\Files\NotPermittedException;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use Psr\Log\LoggerInterface;
 
 class Listener {
+	private array $published = [];
 	public function __construct(
 		protected IRequest $request,
 		protected IManager $activityManager,
@@ -35,6 +37,11 @@ class Listener {
 	 * @param string $path Path of the file that has been read
 	 */
 	public function readFile(string $path): void {
+		// Ignore known thumbnail routes even when the preview generator reads the original.
+		if (ReadPolicy::isPreviewRoute($this->request->getPathInfo())) {
+			return;
+		}
+
 		// Do not add activities for .part-files
 		if (substr($path, -5) === '.part') {
 			return;
@@ -47,14 +54,17 @@ class Listener {
 
 		try {
 			[$filePath, $owner, $fileId, $isDir] = $this->getSourcePathAndOwner($path);
-		} catch (NotFoundException $e) {
-			return;
-		} catch (InvalidPathException $e) {
+		} catch (NotFoundException | InvalidPathException | NotPermittedException $e) {
 			return;
 		}
 
 		if ($this->currentUser->getUID() === $owner) {
 			// Could not find the file for the owner ...
+			return;
+		}
+
+		$key = serialize([$this->currentUser->getUID(), $owner, $fileId]);
+		if (isset($this->published[$key])) {
 			return;
 		}
 
@@ -92,10 +102,11 @@ class Listener {
 				->setObject('files', $fileId, $filePath)
 				->setLink($this->urlGenerator->linkToRouteAbsolute('files.view.index', $linkData));
 			$this->activityManager->publish($event);
+			$this->published[$key] = true;
 		} catch (\InvalidArgumentException $e) {
-			$this->logger->error($e->getMessage(), $e->getTrace());
+			$this->logger->error($e->getMessage(), ['exception' => $e]);
 		} catch (\BadMethodCallException $e) {
-			$this->logger->error($e->getMessage(), $e->getTrace());
+			$this->logger->error($e->getMessage(), ['exception' => $e]);
 		}
 	}
 
@@ -109,18 +120,21 @@ class Listener {
 		$currentUserId = $this->currentUser->getUID();
 		$userFolder = $this->rootFolder->getUserFolder($currentUserId);
 		$node = $userFolder->get($path);
-		$owner = $node->getOwner()->getUID();
+		$ownerUser = $node->getOwner();
+		if (!$ownerUser instanceof IUser) {
+			throw new NotFoundException($path);
+		}
+		$owner = $ownerUser->getUID();
 
 		if ($owner !== $currentUserId) {
 			$storage = $node->getStorage();
-			if (!$storage->instanceOfStorage('OCA\Files_Sharing\External\Storage')) {
-				Filesystem::initMountPoints($owner);
-			} else {
+			if ($storage->instanceOfStorage('OCA\Files_Sharing\External\Storage')) {
 				// Probably a remote user, let's try to at least generate activities
 				// for the current user
 				$owner = $currentUserId;
 			}
 
+			// The public node API loads the owner's mounts as needed.
 			$ownerFolder = $this->rootFolder->getUserFolder($owner);
 			$nodes = $ownerFolder->getById($node->getId());
 

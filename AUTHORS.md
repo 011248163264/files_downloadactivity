@@ -14,3 +14,7 @@
 - Morris Jobke <hey@morrisjobke.de>
 - rakekniven <mark.ziegler@rakekniven.de>
 - Roeland Jago Douma <rullzer@users.noreply.github.com>
+
+## Fork maintainer
+
+- [011248163264](https://github.com/011248163264) (2026–)

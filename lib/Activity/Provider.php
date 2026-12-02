@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\FilesDownloadActivity\Activity;
 
+use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\Activity\IEventMerger;
 use OCP\Activity\IManager;
@@ -49,8 +50,8 @@ class Provider implements IProvider {
 	 * @since 11.0.0
 	 */
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null): IEvent {
-		if ($event->getApp() !== 'files_downloadactivity') {
-			throw new \InvalidArgumentException();
+		if ($event->getApp() !== 'files_downloadactivity' || !in_array($event->getSubject(), [self::SUBJECT_SHARED_FILE_DOWNLOADED, self::SUBJECT_SHARED_FOLDER_DOWNLOADED], true)) {
+			throw new UnknownActivityException();
 		}
 
 		$this->l = $this->languageFactory->get('files_downloadactivity', $language);

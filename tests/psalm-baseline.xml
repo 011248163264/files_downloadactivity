@@ -5,9 +5,6 @@
       <code><![CDATA[$this->rootFolder]]></code>
       <code><![CDATA[protected]]></code>
     </MissingDependency>
-    <UndefinedClass>
-      <code><![CDATA[Filesystem]]></code>
-    </UndefinedClass>
   </file>
   <file src="lib/CurrentUser.php">
     <NoInterfaceProperties>

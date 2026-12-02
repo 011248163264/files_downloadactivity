@@ -9,9 +9,10 @@
 	<name>Activities for shared file downloads</name>
 	<summary>Creates activities for downloads of files that were shared with other users or a group</summary>
 	<description>Creates activities for downloads of files that were shared with other users or a group</description>
-	<version>1.18.1</version>
+	<version>2.0.0-rc.3</version>
 	<licence>agpl</licence>
 	<author>Joas Schilling</author>
+	<author>011248163264</author>
 	<namespace>FilesDownloadActivity</namespace>
 
 	<types>
@@ -21,14 +22,14 @@
 	<category>files</category>
 	<category>monitoring</category>
 
-	<website>https://github.com/nextcloud/files_downloadactivity</website>
-	<bugs>https://github.com/nextcloud/files_downloadactivity/issues</bugs>
-	<repository>https://github.com/nextcloud/files_downloadactivity</repository>
+	<website>https://github.com/011248163264/files_downloadactivity</website>
+	<bugs>https://github.com/011248163264/files_downloadactivity/issues</bugs>
+	<repository>https://github.com/011248163264/files_downloadactivity</repository>
 
-	<screenshot>https://raw.githubusercontent.com/nextcloud/files_downloadactivity/master/docs/screenshot.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/011248163264/files_downloadactivity/main/docs/screenshot.png</screenshot>
 
 	<dependencies>
-		<nextcloud min-version="30" max-version="31" />
+		<nextcloud min-version="30" max-version="35" />
 	</dependencies>
 
 	<activity>

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 version = 1
 SPDX-PackageName = "files_downloadactivity"
-SPDX-PackageSupplier = "Nextcloud <info@nextcloud.com>"
-SPDX-PackageDownloadLocation = "https://github.com/nextcloud/files_downloadactivity"
+SPDX-PackageSupplier = "NOASSERTION"
+SPDX-PackageDownloadLocation = "https://github.com/011248163264/files_downloadactivity"
 
 [[annotations]]
 path = [".tx/config"]
